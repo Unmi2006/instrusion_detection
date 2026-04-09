@@ -334,7 +334,7 @@ def train_all_models(df):
 
     return results, sc, le, Xte, yte, ano_scores, X_s
 
-@st.cache_data
+@st.cache_data(hash_funcs={np.ndarray: lambda x: x.tobytes()})
 def pca_embed(X_s, labels, n=1500):
     idx = np.random.choice(len(X_s), min(n,len(X_s)), replace=False)
     pca = PCA(n_components=3, random_state=42)
@@ -765,7 +765,8 @@ elif "Traffic Analysis" in page:
             port_bins = pd.cut(df['port'],[0,1023,49151,65535],labels=['Well-Known','Registered','Dynamic'])
             pb = port_bins.value_counts().reset_index(); pb.columns=['range','count']
             flag_dist = df['flag'].value_counts().head(8).reset_index(); flag_dist.columns=['flag','count']
-            fig = make_subplots(rows=1,cols=2,subplot_titles=('Port Ranges','TCP Flags'))
+            fig = make_subplots(rows=1,cols=2,subplot_titles=('Port Ranges','TCP Flags'),
+                                specs=[[{'type':'domain'},{'type':'xy'}]])
             fig.add_trace(go.Pie(labels=pb['range'],values=pb['count'],hole=0.4,
                 marker=dict(colors=['#00d4ff','#00ff88','#b96dff']),showlegend=False),1,1)
             fig.add_trace(go.Bar(x=flag_dist['flag'],y=flag_dist['count'],
